@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ex Bullis</title>
+<meta name="theme-color" content="#c4161c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ex Bullis">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  /* iPad (appli écran d'accueil) : la page passe sous la barre d'état (viewport-fit=cover) ;
+     l'enseigne rouge monte jusqu'en haut de l'écran. */
+  .fascia {
+    padding-top:   max(16px, env(safe-area-inset-top));
+    padding-left:  max(22px, env(safe-area-inset-left));
+    padding-right: max(22px, env(safe-area-inset-right));
+  }
+  .book, .face, .label, .mode, button { -webkit-tap-highlight-color: transparent; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&family=Gochi+Hand&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,600;1,400&family=Courier+Prime:wght@400;700&family=Kalam:wght@700&display=swap">
+<style>
+  /* La devanture rouge de la boutique (photo boutique.jpg) ; derrière la vitrine,
+     l'intérieur d'Ex Libris à l'identique : bibliothèque en acajou, lampes en
+     laiton, dos reliés, livres de face, porte-étiquettes, fiche. */
+  :root {
+    color-scheme: dark;
+    --red: #c4161c; --red-hi: #dc3a3f; --red-lo: #8a0d11;
+    --wall:      #1b0f0b;
+    --wood:      #6e2614;
+    --wood-dark: #4a170b;
+    --wood-hi:   #8f3a1f;
+    --back:      #170c08;
+    --brass:     #c9a45c;
+    --brass-dim: #8c6d35;
+    --light:     255, 214, 150;
+    --paper:     #f3e9d6;
+    --ink:       #2a1d17;
+    --ink-soft:  #6e5a4c;
+    --stamp:     #b3322b;
+    --postit:    #ffd54a;
+    --text:      #f0e4d0;
+    --muted:     #b59a82;
+    --f-sign:   'Chewy', 'Comic Sans MS', cursive;
+    --f-trade:  'Gochi Hand', 'Segoe Print', cursive;
+    --f-plaque: 'IM Fell English SC', 'Iowan Old Style', Georgia, serif;
+    --f-fell:   'IM Fell English', 'Iowan Old Style', Georgia, serif;
+    --f-body:   'Spectral', Georgia, 'Times New Roman', serif;
+    --f-type:   'Courier Prime', 'Courier New', monospace;
+    --f-hand:   'Kalam', 'Segoe Print', cursive;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #6f6f72; color: var(--text); font-family: var(--f-body); font-size: 16px; line-height: 1.55; overflow-x: clip; }
+  button { font: inherit; }
+
+  /* ── Enseigne et bandeau ── */
+  .fascia { background: var(--red); padding: 16px 22px 18px; position: relative;
+    box-shadow: inset 0 3px 0 var(--red-hi), inset 0 -6px 0 var(--red-lo), 0 6px 10px rgba(0,0,0,.3);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 30px; }
+  .logo { margin: 0; font-family: var(--f-sign); font-weight: 400; color: #fff; font-size: clamp(48px, 8vw, 78px);
+    line-height: 1; transform: rotate(-1.5deg); text-shadow: 0 2px 0 rgba(0,0,0,.18); }
+  .logo span { font-size: .62em; }
+  .trade { margin-left: auto; font-family: var(--f-trade); color: #fff; font-size: clamp(22px, 3.2vw, 34px); transform: rotate(2deg); }
+  .lintel { background: var(--red); border-top: 2px solid var(--red-lo);
+    box-shadow: inset 0 2px 0 var(--red-hi), inset 0 -3px 0 var(--red-lo);
+    display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; padding: 10px 22px 12px; }
+  .stats { font-family: var(--f-type); font-size: .8rem; color: #ffe2d8; font-variant-numeric: tabular-nums; }
+  .tools { margin-left: auto; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  #search { background: rgba(0,0,0,.25); color: #fff; border: 1px solid var(--red-lo);
+    padding: 7px 12px; font-family: var(--f-body); font-size: 16px; width: 240px; max-width: 100%; border-radius: 2px; }
+  #search::placeholder { color: #ffd0c8; font-style: italic; }
+  #search:focus { outline: 2px solid var(--postit); outline-offset: 1px; }
+  .advise { font-family: var(--f-hand); font-weight: 700; font-size: 1.05rem; color: #3b2a00; cursor: pointer;
+    background: var(--postit); border: 0; padding: 6px 14px 4px; transform: rotate(-2deg);
+    box-shadow: 0 3px 6px rgba(0,0,0,.45); transition: transform .15s; }
+  .advise:hover { transform: rotate(1deg) translateY(-1px); }
+
+  /* ── La vitrine : cadre rouge mouluré, intérieur chaud ── */
+  .front { background: var(--red); padding: 18px 20px 0; }
+  .window { position: relative; padding: 0 16px 40px;
+    background: var(--wall); background-image: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(var(--light), .08), transparent 70%);
+    box-shadow: inset 0 0 0 4px var(--red-lo), 0 0 0 4px var(--red-hi), 0 0 0 8px var(--red-lo), inset 0 0 50px rgba(0,0,0,.7); }
+  .window::after { content: ''; position: absolute; inset: 4px; pointer-events: none; z-index: 5;
+    background: linear-gradient(112deg, transparent 0 14%, rgba(255,255,255,.05) 14% 20%, transparent 20% 23%, rgba(255,255,255,.035) 23% 25%, transparent 25% 74%, rgba(255,255,255,.04) 74% 81%, transparent 81%); }
+  .wrap { max-width: 1360px; margin: 0 auto; }
+
+  /* ── Ex Libris : disposition ── */
+  .shop { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 22px; padding-top: 22px; }
+  .side { align-self: start; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto;
+    background: linear-gradient(90deg, var(--wood-dark), var(--wood) 30%, var(--wood) 70%, var(--wood-dark));
+    border-radius: 3px; padding: 12px 10px; box-shadow: 0 6px 16px rgba(0,0,0,.55); }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 12px; }
+  .mode { font-family: var(--f-type); font-size: .66rem; letter-spacing: .08em; text-transform: uppercase;
+    background: rgba(0,0,0,.25); color: #e9c9a0; border: 1px solid var(--brass-dim); padding: 5px 0; cursor: pointer; border-radius: 2px; }
+  .mode[aria-pressed="true"] { color: #3a2410; background: var(--brass); border-color: var(--brass); }
+  .labels { display: flex; flex-direction: column; gap: 6px; }
+  .label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; cursor: pointer; text-align: left;
+    background: var(--paper); color: var(--ink); border: 0; padding: 4px 10px; font-family: var(--f-plaque);
+    font-size: .95rem; letter-spacing: .04em; border-radius: 1px;
+    box-shadow: 0 0 0 3px var(--brass-dim), 0 0 0 4px #3a2410, 0 2px 4px 3px rgba(0,0,0,.4); }
+  .label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .label small { font-family: var(--f-type); font-size: .7rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .label[aria-current="true"] { background: #fff6dc; box-shadow: 0 0 0 3px var(--brass), 0 0 0 4px #3a2410, 0 0 14px 4px rgba(var(--light), .35); }
+
+  .main { min-width: 0; }
+  .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .section-name { font-family: var(--f-plaque); font-size: 1.5rem; letter-spacing: .1em; color: var(--brass); }
+  .count { font-family: var(--f-type); font-size: .8rem; color: var(--muted); }
+  .who { flex-basis: 100%; margin-top: -8px; font-family: var(--f-fell); font-style: italic; color: var(--muted); }
+  .who:empty { display: none; }
+  .pager { display: flex; gap: 8px; align-items: center; font-family: var(--f-type); font-size: .8rem; color: var(--muted); }
+  .pager button { background: rgba(0,0,0,.3); color: var(--text); border: 1px solid var(--brass-dim); padding: 3px 10px;
+                  font-family: var(--f-type); cursor: pointer; border-radius: 2px; }
+  .pager button:disabled { opacity: .3; cursor: default; }
+
+  /* ── Ex Libris : la bibliothèque ── */
+  .bookcase { display: grid; grid-template-columns: repeat(var(--bays, 2), minmax(0, 1fr)); gap: 0;
+    background: var(--wood); padding: 0 14px 14px; border-radius: 2px 2px 0 0;
+    box-shadow: inset 0 0 0 2px var(--wood-dark), 0 10px 26px rgba(0,0,0,.6); }
+  .bay { position: relative; padding: 0 0; border-inline: 7px solid var(--wood);
+         box-shadow: inset 2px 0 0 var(--wood-hi), inset -2px 0 0 var(--wood-dark); }
+  .bay:first-child { border-left: 0; } .bay:last-child { border-right: 0; }
+  .lamp { height: 38px; position: relative; }
+  .lamp::before { content: ''; position: absolute; left: 50%; top: 8px; width: 46%; height: 13px; transform: translateX(-50%);
+    background: linear-gradient(#f2dc9c, #c9a45c 50%, #8c6d35); border-radius: 3px 3px 6px 6px; box-shadow: 0 2px 4px rgba(0,0,0,.5); }
+  .lamp::after { content: ''; position: absolute; left: 50%; top: 18px; width: 40%; height: 4px; transform: translateX(-50%);
+    background: #fff4d6; border-radius: 2px; box-shadow: 0 0 12px 4px rgba(var(--light), .8); }
+  .shelf { position: relative; height: 214px; display: flex; align-items: flex-end; gap: 2px; padding: 0 8px;
+    background: linear-gradient(rgba(0,0,0,.65), transparent 22px), linear-gradient(90deg, rgba(0,0,0,.4), transparent 10%, transparent 90%, rgba(0,0,0,.4)), var(--back);
+    overflow: hidden; }
+  .shelf.lit1 { background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(var(--light), .22), transparent 70%),
+      linear-gradient(90deg, rgba(0,0,0,.4), transparent 10%, transparent 90%, rgba(0,0,0,.4)), var(--back); }
+  .shelf.lit2 { background: radial-gradient(ellipse 80% 100% at 50% -20%, rgba(var(--light), .1), transparent 70%),
+      linear-gradient(rgba(0,0,0,.65), transparent 22px), linear-gradient(90deg, rgba(0,0,0,.4), transparent 10%, transparent 90%, rgba(0,0,0,.4)), var(--back); }
+  .plank { height: 15px; background: linear-gradient(var(--wood-hi), var(--wood) 35%, var(--wood-dark)); box-shadow: 0 3px 4px rgba(0,0,0,.5); position: relative; z-index: 1; }
+
+  .book { position: relative; flex-shrink: 0; border: 0; padding: 0; cursor: pointer; color: var(--c-ink);
+    background: var(--c-bg); border-radius: 2px 2px 0 0;
+    box-shadow: inset 2px 0 0 rgba(255,255,255,.14), inset -3px 0 0 rgba(0,0,0,.3), 1px 0 2px rgba(0,0,0,.5);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; transition: transform .18s ease, filter .18s; }
+  .book:hover { transform: translateY(-8px); filter: brightness(1.12); }
+  .book.picked { transform: translateY(-18px); filter: brightness(1.18); }
+  .book .t { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; overflow: hidden;
+             text-overflow: ellipsis; max-height: 80%; font-size: .62rem; line-height: 1.05; padding: 0; }
+  .book .a { font-family: var(--f-type); font-size: .5rem; letter-spacing: .04em; text-transform: uppercase;
+             margin-bottom: 7px; max-width: 100%; overflow: hidden; white-space: nowrap; opacity: .85; }
+  .book .top { height: 10px; width: 100%; }
+  .book.gilt .t { font-family: var(--f-fell); }
+  .book.gilt .top, .book.gilt .bot { border-block: 1px solid rgba(217,180,90,.75); height: 5px; margin-top: 10px; width: 100%; }
+  .book.gilt .bot { margin: 0 0 8px; }
+  .book.label .t { background: var(--c-ink); color: var(--c-bg); padding: 4px 0; font-family: var(--f-body); font-weight: 600; }
+  .book.modern .t { font-family: var(--f-body); font-weight: 600; letter-spacing: .02em; }
+  .book .lu { position: absolute; top: -1px; right: 1px; width: 5px; height: 22px; background: var(--stamp);
+              clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+
+  .face { position: relative; flex-shrink: 0; width: var(--fw, 146px); height: var(--fh, 204px); margin: 0 5px; border: 0; padding: 0; cursor: pointer;
+    background: #2a1d17; border-radius: 1px 3px 3px 1px; overflow: hidden;
+    box-shadow: inset 4px 0 5px -3px rgba(0,0,0,.5), 3px 4px 8px rgba(0,0,0,.6); transition: transform .18s; }
+  .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .face:hover { transform: translateY(-6px) rotate(-1deg); }
+  .face.picked { transform: translateY(-12px); outline: 2px solid var(--brass); }
+  .face .lu { position: absolute; top: 0; right: 8px; width: 8px; height: 30px; background: var(--stamp);
+              clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+  .book:focus-visible, .face:focus-visible, .label:focus-visible, .mode:focus-visible, .advise:focus-visible, .pager button:focus-visible, .btn:focus-visible
+    { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+  /* Couverture dessinée d'Ex Libris (le vrai site montrera la 1re page du PDF) */
+  .cover { aspect-ratio: 2 / 3; max-width: 100%; border-radius: 1px 4px 4px 1px; overflow: hidden;
+    box-shadow: inset 6px 0 6px -4px rgba(0,0,0,.35), 4px 6px 14px rgba(0,0,0,.4); }
+  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cover.css { padding: 16px 12px; display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
+  .cover .ca { font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; }
+  .cover .ct { font-family: var(--f-fell); font-size: 1.2rem; line-height: 1.15; text-wrap: balance; }
+  .cover .cs { font-family: var(--f-plaque); font-size: .85rem; letter-spacing: .08em; margin-bottom: 4px; }
+  .cover .ce { font-family: var(--f-type); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+  .cover .rule { height: 1px; background: currentColor; opacity: .5; margin: 8px 18px; }
+  .face .cover { height: 100%; width: 100%; box-shadow: none; padding: 10px 7px; }
+  .face .cover .ca { font-size: .5rem; letter-spacing: .1em; }
+  .face .cover .ct { font-size: .82rem; }
+  .face .cover .cs { font-size: .6rem; }
+  .face .cover .ce { font-size: .45rem; }
+  .face .cover .rule { margin: 5px 10px; }
+
+  /* ── Ex Libris : la fiche ── */
+  .card { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 26px; background: var(--paper); color: var(--ink);
+    padding: 24px; border-radius: 2px; margin-bottom: 26px; position: relative; z-index: 6;
+    box-shadow: 0 0 0 6px var(--wood), 0 0 0 8px var(--wood-dark), 0 14px 30px rgba(0,0,0,.6); }
+  .card[hidden] { display: none; }
+  .close { position: absolute; top: 8px; right: 12px; background: none; border: 0; font-size: 1.2rem; color: var(--ink-soft); cursor: pointer; }
+  .conseil { position: absolute; top: -20px; left: 22px; font-family: var(--f-hand); font-weight: 700; font-size: 1.05rem;
+    background: var(--postit); color: #3b2a00; padding: 5px 14px 2px; transform: rotate(-3deg); box-shadow: 0 3px 6px rgba(0,0,0,.4); }
+  .conseil[hidden] { display: none; }
+  .info { min-width: 0; }
+  .info h2 { font-family: var(--f-fell); font-weight: 400; font-size: 1.95rem; line-height: 1.15; margin: 0 2.2em 0 0; text-wrap: balance; }
+  .by { font-style: italic; color: var(--ink-soft); margin: 2px 0 4px; font-size: 1.05rem; }
+  .serie { font-family: var(--f-type); font-size: .78rem; color: var(--ink-soft); margin-bottom: 8px; }
+  .resume { max-width: 68ch; margin: 8px 0 14px; white-space: pre-line; }
+  .resume.vide { color: var(--ink-soft); font-style: italic; }
+  .fiche { font-family: var(--f-type); font-size: .8rem; border-top: 1px solid #cdbb9a;
+    display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 14px;
+    background: repeating-linear-gradient(transparent 0 23px, #dccdb0 23px 24px); line-height: 24px; margin: 0; }
+  .fiche dt { color: var(--ink-soft); text-transform: uppercase; letter-spacing: .08em; font-size: .7rem; }
+  .fiche dd { margin: 0; overflow-wrap: anywhere; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  a.btn { text-decoration: none; display: inline-block; }
+  .btn { font-family: var(--f-type); font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; cursor: pointer;
+    background: var(--wood); color: #f3e3c4; border: 1px solid var(--wood-dark); padding: 7px 12px; border-radius: 2px; }
+  .btn.w { background: transparent; color: var(--wood); }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .note { margin: 10px 0 0; font-family: var(--f-hand); font-weight: 700; color: var(--wood); }
+  .note[hidden] { display: none; }
+  .stamp { position: absolute; right: 64px; top: 28px; font-family: var(--f-type); font-weight: 700; color: var(--stamp);
+    border: 3px double var(--stamp); padding: 4px 10px; letter-spacing: .14em; transform: rotate(-9deg); opacity: .78; font-size: .95rem; }
+  .stamp[hidden] { display: none; }
+  .empty small { display: block; font-family: var(--f-type); font-size: .8rem; margin-top: 8px; }
+  .empty { grid-column: 1 / -1; padding: 60px 20px; text-align: center; color: var(--muted); font-family: var(--f-fell); font-size: 1.2rem; background: var(--back); }
+
+  /* ── Allège à grilles, soubassement, trottoir ── */
+  .allege { background: var(--red); padding: 18px 20px 20px; }
+  .allege div { height: 90px; border-radius: 2px;
+    box-shadow: inset 0 0 0 5px var(--red), inset 2px 2px 0 6px var(--red-lo), inset -2px -2px 0 6px var(--red-hi), 0 0 0 2px var(--red-lo);
+    background: repeating-linear-gradient(var(--red-lo) 0 3px, var(--red-hi) 3px 5px, var(--red) 5px 13px); }
+  .plinth { height: 30px; background: repeating-linear-gradient(90deg, #151515 0 118px, #3a3a3a 118px 120px), #151515; border-top: 3px solid #e9e9e9; }
+  footer { background: linear-gradient(#8b8b8e, #6f6f72); color: #fff; padding: 18px 22px 26px; font-size: 15px; }
+  footer p { margin: 0; max-width: 75ch; }
+
+  @media (max-width: 800px) {
+    .shop { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static; max-height: none; }
+    .labels { flex-direction: row; flex-wrap: wrap; gap: 10px; }
+    .card { grid-template-columns: minmax(0, 1fr); }
+    .card .cover { width: 160px; }
+    .stamp { top: auto; bottom: 18px; right: 20px; }
+    .tools { margin-left: 0; }
+    .window { padding-inline: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="fascia">
+  <h1 class="logo">Ex Bullis <span>!</span></h1>
+  <div class="trade">Bandes dessinées — PDF</div>
+</header>
+<div class="lintel">
+  <div class="stats" id="stats">Allumage des lampes…</div>
+  <div class="tools">
+    <input id="search" type="search" placeholder="Série, titre, auteur…" aria-label="Rechercher un album">
+    <button class="advise" id="advise">Le libraire vous conseille !</button>
+  </div>
+</div>
+
+<div class="front"><div class="window"><div class="wrap">
+  <section class="shop">
+    <nav class="side" aria-label="Rayons">
+      <div class="modes" role="group" aria-label="Ranger par">
+        <button class="mode" data-mode="rayon">Rayon</button>
+        <button class="mode" data-mode="serie">Série</button>
+        <button class="mode" data-mode="auteur">Auteur</button>
+        <button class="mode" data-mode="disque">Disque</button>
+      </div>
+      <div class="labels" id="labels"></div>
+    </nav>
+
+    <div class="main">
+      <article class="card" id="card" hidden aria-live="polite">
+        <div class="conseil" id="conseil" hidden>Coup de cœur du libraire !</div>
+        <button class="close" id="close" aria-label="Remettre l'album en rayon">✕</button>
+        <div class="cover" id="cover"></div>
+        <div class="info">
+          <h2 id="bTitle"></h2>
+          <div class="by" id="bBy"></div>
+          <div class="serie" id="bSerie"></div>
+          <p class="resume" id="bResume"></p>
+          <dl class="fiche" id="bFiche"></dl>
+          <div class="acts">
+            <span id="read" hidden></span>
+            <button class="btn w" id="prevT">◀ Tome précédent</button>
+            <button class="btn w" id="nextT">Tome suivant ▶</button>
+          </div>
+        </div>
+        <div class="stamp" id="stamp" hidden>LU</div>
+      </article>
+
+      <div class="bar">
+        <div class="section-name" id="sectionName">—</div>
+        <span class="count" id="count"></span>
+        <div class="pager"><button id="prev" aria-label="Page précédente">◀</button><span id="pageInfo"></span><button id="next" aria-label="Page suivante">▶</button></div>
+        <div class="who" id="who"></div>
+      </div>
+      <div class="bookcase" id="bookcase"></div>
+    </div>
+  </section>
+</div></div></div>
+
+<div class="allege" aria-hidden="true"><div></div></div>
+<div class="plinth" aria-hidden="true"></div>
+<footer><p>Ex Bullis · instantané du 13/12/2026 · lecture seule. Les albums se lisent sur le PC.</p></footer>
+
+<script>
+// ── Instantané iPad (export_ipad.py) : l'API Flask est remplacée par albums.json.
+//    Lecture seule : il n'y a pas de serveur, et pas d'albums à lire (aucun PDF exporté).
+(function () {
+  const donnees = fetch('albums.json', { cache: 'no-cache' }).then(r => r.json());
+  const rep = v => new Response(JSON.stringify(v), { headers: { 'Content-Type': 'application/json' } });
+  const vraiFetch = window.fetch.bind(window);
+  window.fetch = async (url, opts) => {
+    const u = String(url);
+    if (u.startsWith('/api/stats'))  return rep((await donnees).stats);
+    if (u.startsWith('/api/albums')) return rep((await donnees).albums);
+    return vraiFetch(url, opts);
+  };
+})();
+</script>
+<script>
+{
+const SHELVES_PER_BAY = 4;
+// Un album de BD remplit l'étagère (214 px) : franco-belge ≈ 0,72 de large pour 1 de haut,
+// manga plus petit. La tranche est fine : ≈ 1 cm pour 48 pages, contre 30 cm de haut.
+const FORMATS = { 'Manga': { h: 176, ratio: 0.68 } };
+const format = b => FORMATS[b.rayon] || { h: 206, ratio: 0.72 };
+const faceH = b => format(b).h - 2;
+const faceW = b => Math.round(faceH(b) * format(b).ratio);
+const FACE_MARGE = 10;
+// Reliures par rayon, comme Ex Libris ; une série garde la même reliure d'un tome à l'autre
+const CLOTH = {
+  'Humour':             ['#7a1f1b', '#e8b52a', '#1f2a3d', '#efe4cc', '#2d4a2b'],
+  'Aventure & western': ['#7a5a1e', '#4a2a17', '#e9dcc0', '#5b1e1e'],
+  'Polar & thriller':   ['#111111', '#1d2a44', '#8b1a1a', '#e8dcc0', '#3a3a3a'],
+  'SF & fantasy':       ['#21474a', '#0f2238', '#3e2a4f', '#d9c9a3', '#c56a1d'],
+  'Historique':         ['#5b3a2a', '#7a5a1e', '#e6d8bf', '#24344a'],
+  'Comics':             ['#1d2a44', '#8b1a1a', '#2c2c2c', '#b5541f'],
+  'Manga':              ['#efe4cc', '#7b2d22', '#1d1d1d', '#24344a'],
+  'Roman graphique':    ['#33402a', '#f0ead8', '#1d1d1d', '#a8452a'],
+  'Jeunesse':           ['#2f7a3a', '#e8b52a', '#2a5fa8', '#d84b3a'],
+  'Non classé':         ['#4b4540', '#e8dfcd', '#2a2a2a', '#6b2e22', '#1e3040'],
+};
+const hash = n => { const x = Math.imul(n, 2654435761) >>> 0; return (x ^ (x >>> 15)) >>> 0; };
+const shash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const lum = hex => { const v = parseInt(hex.slice(1), 16); return (0.299 * (v >> 16) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255)) / 255; };
+function reliure(b) {
+  const pal = CLOTH[b.rayon] || CLOTH['Non classé'];
+  const h = shash(b.sk);
+  const bg = pal[h % pal.length];
+  const ink = lum(bg) > .6 ? '#2a1d17' : (h % 3 === 0 ? '#e7c873' : '#f3e9d6');
+  const style = ['gilt', 'modern', 'label', 'modern', 'gilt'][(h >> 4) % 5];
+  return { bg, ink, style };
+}
+const spineW = b => Math.round(Math.max(11, Math.min(40, 6 + (b.pages || 48) / 7)));
+const spineH = b => format(b).h - shash(b.sk + 7) % 5;   // à ras de l'étagère, même hauteur pour toute la série
+
+const ART = /^(les |le |la |l')/i;
+const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const tri = s => norm(s).replace(ART, '');
+const initiale = s => { const k = tri(s).charAt(0).toUpperCase(); return /[A-Z]/.test(k) ? k : '#'; };
+const shown = s => { const m = s.match(ART); return m ? s.slice(m[0].length) + ' (' + m[0].trim() + ')' : s; };
+const fmtTome = t => t == null ? '' : String(+t).replace('.', ',');
+// « Jean Van Hamme » → nom « Van Hamme » (particules gardées), clé de tri « van hamme, jean »
+function pers(full) {
+  const p = full.trim().split(/\s+/);
+  let i = p.length - 1;
+  while (i > 1 && /^(van|von|de|del|della|di|du|le|la|da)$/i.test(p[i - 1])) i--;
+  const nom = p.slice(i).join(' '), prenom = p.slice(0, i).join(' ');
+  return { nom, full: full.trim(), tri: prenom ? nom + ', ' + prenom : nom };
+}
+function auteursDe(b) {
+  const liste = (txt, r) => (txt || '').split(',').map(s => s.trim()).filter(Boolean).map(n => ({ p: pers(n), r }));
+  if (b.scenario && b.scenario === b.dessin) return liste(b.scenario, 'Scénario et dessin');
+  return [...liste(b.scenario, 'Scénario'), ...liste(b.dessin, 'Dessin')];
+}
+
+// Un album peut être rangé à plusieurs endroits (Auteur : scénariste et dessinateur)
+const MODES = {
+  rayon:  { keys: b => [b.rayon], label: k => k },
+  serie:  { keys: b => [initiale(b.sk)], label: k => 'Séries ' + k },
+  auteur: { keys: b => { const k = [...new Set(b.auteurs.map(x => initiale(x.p.nom)))]; return k.length ? k : ['?']; },
+            label: k => k === '?' ? 'Auteurs inconnus' : 'Auteurs ' + k },
+  disque: { keys: b => [b.disque || 'Disque inconnu'], label: k => k },
+};
+
+let all = [], books = [], rayonsOrdre = [], mode = 'rayon', section = null, page = 0;
+let current = null, lastPick = null, searchTimer, pages = [];
+const $ = id => document.getElementById(id);
+const auteur = b => b.auteurs.map(x => x.p.full).join(' & ');
+const bySerie = (a, b) => tri(a.sk).localeCompare(tri(b.sk), 'fr') || (a.tome ?? 0) - (b.tome ?? 0) || tri(a.titre).localeCompare(tri(b.titre), 'fr');
+
+async function load() {
+  const [s, list] = await Promise.all([fetch('/api/stats').then(r => r.json()), fetch('/api/albums').then(r => r.json())]);
+  rayonsOrdre = s.rayons;
+  all = list.map(b => ({ ...b, sk: b.serie || b.titre, auteurs: auteursDe(b) }));
+  const nbA = new Set(all.flatMap(b => b.auteurs.map(x => x.p.tri))).size;
+  $('stats').textContent = `${s.total} albums · ${s.series} séries · ${nbA} auteurs · ${s.nb_disques} disque${s.nb_disques > 1 ? 's' : ''} · ${s.lus} lus`;
+  books = all;
+  renderAll();
+}
+
+function groups() {
+  const g = {};
+  books.forEach(b => MODES[mode].keys(b).forEach(k => (g[k] ||= []).push(b)));
+  let keys = Object.keys(g);
+  if (mode === 'rayon') keys = rayonsOrdre.filter(k => g[k]).concat(keys.filter(k => !rayonsOrdre.includes(k)));
+  else keys.sort((a, b) => (a === '?') - (b === '?') || a.localeCompare(b, 'fr', { numeric: true }));
+  return { g, keys };
+}
+// Rangement de A à Z : par série puis tome ; en mode Auteur, par nom d'auteur d'abord
+function sorted(list) {
+  if (mode !== 'auteur') return [...list].sort(bySerie);
+  const k = b => b.auteurs.filter(x => initiale(x.p.nom) === section).map(x => tri(x.p.tri)).sort()[0] || '';
+  return [...list].sort((a, b) => k(a).localeCompare(k(b), 'fr') || bySerie(a, b));
+}
+function who(list) {
+  if (mode === 'auteur') {
+    const m = new Map();
+    list.forEach(b => b.auteurs.forEach(x => initiale(x.p.nom) === section && m.set(x.p.tri, x.p.full)));
+    return [...m].sort((a, b) => tri(a[0]).localeCompare(tri(b[0]), 'fr')).map(x => x[1]).join(' · ');
+  }
+  if (mode === 'serie') return [...new Set(list.map(b => b.sk))].map(shown).join(' · ');
+  return '';
+}
+
+// Un album avec couverture sur quatre est présenté de face (tous, s'il y en a peu)
+const isFace = (b, n) => b.couverture && (n <= 12 || hash(b.id + 3) % 4 === 0);
+
+function paginate(list) {
+  const nbBays = window.innerWidth < 900 ? 1 : 2;
+  const caseW = $('bookcase').clientWidth - 28;
+  const shelfW = caseW / nbBays - (nbBays > 1 ? 14 : 0) - 16;
+  const out = [];
+  let pg = null, bay = 0, shelf = 0, used = 0;
+  const newPage = () => { pg = Array.from({ length: nbBays }, () => Array.from({ length: SHELVES_PER_BAY }, () => [])); out.push(pg); bay = 0; shelf = 0; used = 0; };
+  newPage();
+  list.forEach(b => {
+    const w = isFace(b, list.length) ? faceW(b) + FACE_MARGE : spineW(b) + 2;
+    if (used + w > shelfW && used > 0) { used = 0; if (++shelf >= SHELVES_PER_BAY) { shelf = 0; if (++bay >= nbBays) newPage(); } }
+    pg[bay][shelf].push(b);
+    used += w;
+  });
+  return { out, nbBays };
+}
+
+function renderAll() {
+  const { g, keys } = groups();
+  if (!g[section]) { section = keys[0] || null; page = 0; }
+  document.querySelectorAll('.mode').forEach(m => m.setAttribute('aria-pressed', m.dataset.mode === mode));
+  $('labels').innerHTML = '';
+  keys.forEach(k => {
+    const b = document.createElement('button');
+    b.className = 'label';
+    b.setAttribute('aria-current', k === section);
+    b.innerHTML = '<span></span><small></small>';
+    b.firstChild.textContent = MODES[mode].label(k);
+    b.lastChild.textContent = g[k].length;
+    b.addEventListener('click', () => { section = k; page = 0; renderAll(); });
+    $('labels').appendChild(b);
+  });
+  renderCase(g);
+}
+
+function renderCase(g = groups().g) {
+  const list = sorted(g[section] || []);
+  const bc = $('bookcase');
+  const { out, nbBays } = paginate(list);
+  pages = out;
+  page = Math.max(0, Math.min(page, pages.length - 1));
+  bc.style.setProperty('--bays', nbBays);
+  $('sectionName').textContent = section ? MODES[mode].label(section) : 'Étagères vides';
+  $('count').textContent = list.length ? `${list.length} album${list.length > 1 ? 's' : ''}` : '';
+  $('who').textContent = section ? who(list) : '';
+  $('pageInfo').textContent = pages.length > 1 ? `${page + 1} / ${pages.length}` : '';
+  $('prev').hidden = $('next').hidden = pages.length <= 1;
+  $('prev').disabled = page === 0;
+  $('next').disabled = page >= pages.length - 1;
+  bc.innerHTML = '';
+  if (!list.length) {
+    bc.style.setProperty('--bays', 1);
+    bc.innerHTML = `<div class="empty">Les étagères sont vides.<small>${$('search').value
+      ? 'Aucun album ne correspond à la recherche.'
+      : "Lancez un scan dans l'appli Ex Bullis (▶ Scanner ou 📁 Dossier…)."}</small></div>`;
+    return;
+  }
+  pages[page].forEach(shelves => {
+    const bay = document.createElement('div');
+    bay.className = 'bay';
+    bay.innerHTML = '<div class="lamp" aria-hidden="true"></div>';
+    shelves.forEach((items, i) => {
+      const shelf = document.createElement('div');
+      shelf.className = 'shelf' + (i < 2 ? ` lit${i + 1}` : '');
+      items.forEach(b => shelf.appendChild(isFace(b, list.length) ? faceOut(b) : spine(b)));
+      const plank = document.createElement('div');
+      plank.className = 'plank';
+      bay.append(shelf, plank);
+    });
+    bc.appendChild(bay);
+  });
+}
+
+const tip = b => `${b.serie ? b.serie + ' T' + fmtTome(b.tome) + ' — ' : ''}${b.titre}${b.auteurs.length ? ' — ' + auteur(b) : ''}${b.lu ? ' · lu' : ''}`;
+function spine(b) {
+  const { bg, ink, style } = reliure(b);
+  const el = document.createElement('button');
+  el.className = `book ${style}` + (current && b.id === current.id ? ' picked' : '');
+  el.dataset.id = b.id;
+  el.style.width = spineW(b) + 'px';
+  el.style.height = spineH(b) + 'px';
+  el.style.setProperty('--c-bg', bg);
+  el.style.setProperty('--c-ink', ink);
+  el.title = tip(b);
+  el.setAttribute('aria-label', el.title);
+  const large = spineW(b) >= 20;   // le nom de l'auteur ne tient que sur une tranche assez large
+  el.innerHTML = `<span class="top"></span><span class="t"></span>${style === 'gilt' ? '<span class="bot"></span>' : large ? '<span class="a"></span>' : '<span class="top"></span>'}${b.lu ? '<span class="lu"></span>' : ''}`;
+  el.querySelector('.t').textContent = b.serie ? `${b.serie} · ${fmtTome(b.tome)}` : b.titre;
+  const a = el.querySelector('.a');
+  if (a && b.auteurs.length) a.textContent = b.auteurs[b.auteurs.length - 1].p.nom;
+  el.addEventListener('click', () => showCard(b, false));
+  return el;
+}
+function faceOut(b) {
+  const el = document.createElement('button');
+  el.className = 'face' + (current && b.id === current.id ? ' picked' : '');
+  el.style.setProperty('--fw', faceW(b) + 'px');
+  el.style.setProperty('--fh', faceH(b) + 'px');
+  el.dataset.id = b.id;
+  el.title = tip(b);
+  el.setAttribute('aria-label', el.title);
+  const img = new Image();
+  img.alt = '';
+  img.loading = 'lazy';
+  img.src = b.couverture;
+  img.onerror = () => el.replaceWith(spine(b));
+  el.appendChild(img);
+  if (b.lu) el.insertAdjacentHTML('beforeend', '<span class="lu"></span>');
+  el.addEventListener('click', () => showCard(b, false));
+  return el;
+}
+const formatSize = o => !o ? '' : o >= 1048576 ? (o / 1048576).toFixed(1).replace('.', ',') + ' Mo' : Math.round(o / 1024) + ' Ko';
+
+function showCard(b, conseil) {
+  current = b;
+  document.querySelectorAll('.picked').forEach(e => e.classList.remove('picked'));
+  document.querySelectorAll(`[data-id="${b.id}"]`).forEach(e => e.classList.add('picked'));
+
+  const cover = $('cover'), { bg, ink } = reliure(b);
+  cover.innerHTML = '';
+  cover.className = 'cover';
+  cover.style.background = cover.style.color = '';
+  const cssCover = () => {
+    cover.className = 'cover css';
+    cover.style.background = bg; cover.style.color = ink;
+    cover.innerHTML = '<div class="ca"></div><div><div class="cs"></div><div class="rule"></div><div class="ct"></div><div class="rule"></div></div><div class="ce"></div>';
+    cover.querySelector('.ca').textContent = auteur(b);
+    cover.querySelector('.cs').textContent = b.serie ? `${b.serie} — ${fmtTome(b.tome)}` : '';
+    cover.querySelector('.ct').textContent = b.titre;
+    cover.querySelector('.ce').textContent = b.editeur || '';
+  };
+  if (b.couverture) {
+    const img = new Image();
+    img.alt = 'Couverture de ' + b.titre;
+    img.onerror = cssCover;
+    img.src = b.couverture;
+    cover.appendChild(img);
+  } else cssCover();
+
+  $('bTitle').textContent = b.titre;
+  $('bBy').textContent = [b.auteurs.map(x => `${x.p.full} (${x.r.toLowerCase()})`).join(', ') || 'Auteurs inconnus', b.annee].filter(Boolean).join(' · ');
+  $('bSerie').textContent = b.serie ? `Série : ${shown(b.serie)} — tome ${fmtTome(b.tome)}` : 'Album unique (one-shot)';
+  $('bResume').textContent = b.resume || "Pas encore de résumé.";
+  $('bResume').classList.toggle('vide', !b.resume);
+  const rows = [['Rayon', b.rayon], ['Éditeur', b.editeur], ['Pages', b.pages], ['ISBN', b.isbn],
+                ['Fichier', b.fichier], ['Disque', [b.disque, formatSize(b.taille)].filter(Boolean).join(' · ')]];
+  $('bFiche').innerHTML = '';
+  rows.filter(r => r[1]).forEach(([k, v]) => {
+    const dt = document.createElement('dt'); dt.textContent = k;
+    const dd = document.createElement('dd'); dd.textContent = v;
+    $('bFiche').append(dt, dd);
+  });
+  $('read').href = '/pdf/' + b.id;
+  const sib = b.serie ? all.filter(x => x.serie === b.serie).sort(bySerie) : [b], i = sib.findIndex(x => x.id === b.id);
+  $('prevT').disabled = !sib[i - 1]; $('prevT').dataset.go = sib[i - 1] ? sib[i - 1].id : '';
+  $('nextT').disabled = !sib[i + 1]; $('nextT').dataset.go = sib[i + 1] ? sib[i + 1].id : '';
+  $('stamp').hidden = !b.lu;
+  $('conseil').hidden = !conseil;
+  $('card').hidden = false;
+  $('card').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+}
+
+// Va au rayon et à la page où l'album est rangé, puis ouvre sa fiche
+function goTo(b, conseil) {
+  if (!books.includes(b)) { books = all; $('search').value = ''; }
+  if (!MODES[mode].keys(b).includes(section)) section = MODES[mode].keys(b)[0];
+  renderAll();
+  page = Math.max(0, pages.findIndex(pg => pg.some(bay => bay.some(sh => sh.includes(b)))));
+  renderCase();
+  showCard(b, conseil);
+}
+
+// Le libraire vous conseille : un album non lu (recherche comprise),
+// le tome suivant de préférence quand on a commencé une série, jamais deux fois de suite le même.
+$('advise').addEventListener('click', () => {
+  const pool = books.filter(b => !b.lu);
+  if (!pool.length) {
+    $('advise').textContent = books.length ? 'Tout est lu !' : 'Rien en rayon…';
+    setTimeout(() => { $('advise').textContent = 'Le libraire vous conseille !'; }, 1800);
+    return;
+  }
+  // Dans une série, seul le premier tome non lu est proposé
+  const premiers = pool.filter(b => !b.serie || !pool.some(x => x.serie === b.serie && (x.tome ?? 0) < (b.tome ?? 0)));
+  const cands = premiers.length > 1 ? premiers.filter(b => b.id !== lastPick) : premiers;
+  const pick = cands[Math.floor(Math.random() * cands.length)];
+  lastPick = pick.id;
+  goTo(pick, true);
+});
+['prevT', 'nextT'].forEach(id => $(id).addEventListener('click', e => {
+  const b = all.find(x => x.id === +e.currentTarget.dataset.go);
+  if (b) goTo(b, false);
+}));
+$('close').addEventListener('click', () => {
+  $('card').hidden = true; current = null;
+  document.querySelectorAll('.picked').forEach(e => e.classList.remove('picked'));
+});
+$('prev').addEventListener('click', () => { page--; renderCase(); });
+$('next').addEventListener('click', () => { page++; renderCase(); });
+document.querySelectorAll('.mode').forEach(btn => btn.addEventListener('click', () => {
+  mode = btn.dataset.mode; section = null;
+  try { localStorage.setItem('exbullis-mode', mode); } catch (e) {}
+  renderAll();
+}));
+$('search').addEventListener('input', e => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    const q = tri(e.target.value.trim());
+    books = q ? all.filter(b => tri([b.serie, b.titre, auteur(b), b.editeur, b.rayon].join(' ')).includes(q)) : all;
+    renderAll();
+  }, 250);
+});
+let resizeTimer;
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => all.length && renderCase(), 150); });
+
+try { mode = localStorage.getItem('exbullis-mode') || 'rayon'; } catch (e) {}
+load().catch(e => { $('stats').textContent = 'Base injoignable : ' + e.message; });
+}
+</script>
+<script>
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
